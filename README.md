@@ -262,8 +262,8 @@ AI suggested, what I checked myself, and the outcome.
 
 | # | Task | How Code0 helped | What I verified independently | Outcome |
 |---|------|------------------|-------------------------------|---------|
-| 1 | _e.g. Understanding the error-handling flow_ | | | |
-| 2 | _e.g. Adding a new field end to end_ | | | |
+| 1 | Tracing what happens when a status counter is clicked, from React down to the MongoDB query | Code0 walked through StatsBar → `useApplications` → `api/applications.js` → the Express route → the controller, with file and line references. | Its first answer had two errors. It named the `/stats` aggregation as the filtering query, but that one is never filtered; the filter is `Application.find(filter)` in `listApplications`. It also said the request was `?status=Interview&search=&sort=newest`, but `api/applications.js:47-49` only adds parameters that have a value. I pointed it at the code and it corrected both; I then checked the line numbers it gave against the source (with Claude Code's help). | A correct end-to-end explanation I can give without the tool. Lesson: its first answer sounded confident and was wrong in two places, so file/line claims need checking. |
+| 2 | Writing tests for the StatsBar component | Code0's Test Writer created `StatsBar.test.jsx` with 5 passing tests: counts, the "–" placeholder while loading, and click behaviour. | Passing tests don't prove much, so (with Claude Code's help) I broke `StatsBar.jsx` on purpose in six ways and re-ran them. Adding 100 to every count still passed, because the checks matched substrings (102 matched "2"). After my feedback Code0 made the checks exact and added a test for "All", but its new test data gave Offer and Rejected the same count (101), so showing Offer's number under Rejected still passed. I fixed the test data by hand with distinct counts (2, 5, 3, 1, 4). | All six deliberate bugs now fail a test, and I ran the full client suite myself: 26/26 pass. Committed in `4bac99a`. |
 | 3 | _e.g. Writing additional tests_ | | | |
 | 4 | _e.g. Debugging …_ | | | |
 | 5 | _(optional)_ | | | |
