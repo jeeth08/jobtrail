@@ -1,0 +1,202 @@
+/* ---------- Design tokens ---------- */
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --border: #e3e6ee;
+  --text: #1d2433;
+  --muted: #667085;
+  --primary: #3b5bdb;
+  --primary-dark: #2f4ac0;
+  --danger: #c92a2a;
+  --radius: 10px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+
+  /* status colours: background / text */
+  --wishlist-bg: #f1f3f5;  --wishlist: #495057;
+  --applied-bg: #e7f0ff;   --applied: #1c4fc4;
+  --interview-bg: #fff4e0; --interview: #a35c00;
+  --offer-bg: #e6f7ec;     --offer: #1b7a3d;
+  --rejected-bg: #fdecec;  --rejected: #b42318;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p { margin: 0; }
+
+/* ---------- Layout ---------- */
+.app { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+
+.app-header { margin-bottom: 20px; }
+.app-header h1 { font-size: 1.9rem; letter-spacing: -0.02em; }
+.app-header h1 span { color: var(--primary); }
+.app-header p { color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.panel h2 { font-size: 1.1rem; margin-bottom: 14px; }
+.form-panel { position: sticky; top: 16px; }
+
+.list-header { display: flex; align-items: baseline; gap: 12px; }
+.loading { color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; }
+  .form-panel { position: static; }
+}
+
+/* ---------- Stats ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.stat:hover { border-color: #c5cbe0; }
+.stat-active { outline: 2px solid var(--primary); outline-offset: 1px; }
+.stat-count { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.stat-label { color: var(--muted); font-size: 0.85rem; }
+.stat-wishlist  { border-left-color: var(--wishlist); }
+.stat-applied   { border-left-color: var(--applied); }
+.stat-interview { border-left-color: var(--interview); }
+.stat-offer     { border-left-color: var(--offer); }
+.stat-rejected  { border-left-color: var(--rejected); }
+
+/* ---------- Form ---------- */
+.application-form { display: flex; flex-direction: column; gap: 12px; }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field label { font-size: 0.85rem; font-weight: 600; }
+.required { color: var(--danger); }
+
+input, select, textarea {
+  font: inherit;
+  color: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  width: 100%;
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { color: var(--danger); font-size: 0.8rem; }
+
+.form-actions { display: flex; gap: 8px; margin-top: 4px; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+  cursor: pointer;
+}
+.btn:hover { background: #f8f9fc; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-small { padding: 4px 10px; font-size: 0.85rem; }
+.btn-danger { color: var(--danger); }
+.btn-danger:hover { background: var(--rejected-bg); }
+
+/* ---------- Filters ---------- */
+.filter-bar { display: flex; gap: 8px; margin: 12px 0 16px; flex-wrap: wrap; }
+.filter-bar .search-input { flex: 1 1 220px; width: auto; }
+.filter-bar select { width: auto; }
+
+/* ---------- Cards ---------- */
+.card-list { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card-editing { border-color: var(--primary); background: #f7f9ff; }
+.card-header { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.card-title { font-size: 1rem; }
+.card-subtitle { color: var(--muted); font-size: 0.9rem; }
+.card-meta { color: var(--muted); font-size: 0.8rem; }
+.card-notes { font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.card-actions { display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+.status-select { width: auto; padding: 4px 8px; font-size: 0.85rem; }
+.link { color: var(--primary); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.spacer { flex: 1; }
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.badge-wishlist  { background: var(--wishlist-bg);  color: var(--wishlist); }
+.badge-applied   { background: var(--applied-bg);   color: var(--applied); }
+.badge-interview { background: var(--interview-bg); color: var(--interview); }
+.badge-offer     { background: var(--offer-bg);     color: var(--offer); }
+.badge-rejected  { background: var(--rejected-bg);  color: var(--rejected); }
+
+/* ---------- Messages ---------- */
+.alert {
+  background: var(--rejected-bg);
+  color: var(--rejected);
+  border: 1px solid #f5c2c0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.empty-state {
+  color: var(--muted);
+  text-align: center;
+  padding: 36px 12px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
