@@ -13,7 +13,7 @@ yourself. Read it alongside the code.
 > **MongoDB** through a **Mongoose** schema, which is the single source of truth for validation. Every error
 > goes through one error-handling middleware, so the client always gets `{ message, errors }` with the right
 > status code. I tested it with 28 API integration tests against a real MongoDB, which check the database as
-> well as the response, plus 20 frontend tests for validation, the API client and the form.
+> well as the response, plus 26 frontend tests for validation, the API client, the form and the status counters.
 
 ---
 

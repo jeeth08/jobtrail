@@ -182,7 +182,7 @@ Production build of the frontend: `npm run build` (output in `client/dist`).
 ```bash
 npm test                   # runs both suites below
 npm test --prefix server   # 28 API integration tests (Jest + Supertest)
-npm test --prefix client   # 20 frontend tests (Vitest + React Testing Library)
+npm test --prefix client   # 26 frontend tests (Vitest + React Testing Library)
 ```
 
 **API tests** send real HTTP requests to the Express app, backed by a real MongoDB: `TEST_MONGODB_URI` if set,
@@ -195,8 +195,9 @@ partial update (persisted, validated, empty update rejected, 404), delete (remov
 To protect real data, the tests refuse to run on any database whose name doesn't end in `_test`.
 
 **Frontend tests** cover the API client (query building, JSON requests, 204 handling, server/network errors),
-client-side validation, form-value conversion (including date/time-zone handling), and the form component
-(validation messages, submitted payload, server errors shown next to fields, edit mode and cancel).
+client-side validation, form-value conversion (including date/time-zone handling), the form component
+(validation messages, submitted payload, server errors shown next to fields, edit mode and cancel), and the
+status counters (exact counts, "–" while loading, filter toggling, `aria-pressed`).
 
 ### Manual end-to-end testing (MongoDB Atlas)
 
@@ -253,9 +254,6 @@ replacing the `Object.hasOwn` check). 3 API tests failed as expected, then passe
 
 ## AI development experience
 
-> **TODO (Jeeth):** Fill this section in yourself after you've actually used Code0 on this codebase.
-> Describe only what you really did. Reviewers may ask you to show or repeat it.
-
 This project was developed with AI assistance. I used **Code0** (VS Code extension) for the tasks below,
 and I also used Claude Code (Anthropic) during the initial build. For each task, I describe what the
 AI suggested, what I checked myself, and the outcome.
@@ -265,10 +263,8 @@ AI suggested, what I checked myself, and the outcome.
 | 1 | Tracing what happens when a status counter is clicked, from React down to the MongoDB query | Code0 walked through StatsBar → `useApplications` → `api/applications.js` → the Express route → the controller, with file and line references. | Its first answer had two errors. It named the `/stats` aggregation as the filtering query, but that one is never filtered; the filter is `Application.find(filter)` in `listApplications`. It also said the request was `?status=Interview&search=&sort=newest`, but `api/applications.js:47-49` only adds parameters that have a value. I pointed it at the code and it corrected both; I then checked the line numbers it gave against the source (with Claude Code's help). | A correct end-to-end explanation I can give without the tool. Lesson: its first answer sounded confident and was wrong in two places, so file/line claims need checking. |
 | 2 | Writing tests for the StatsBar component | Code0's Test Writer created `StatsBar.test.jsx` with 5 passing tests: counts, the "–" placeholder while loading, and click behaviour. | Passing tests don't prove much, so (with Claude Code's help) I broke `StatsBar.jsx` on purpose in six ways and re-ran them. Adding 100 to every count still passed, because the checks matched substrings (102 matched "2"). After my feedback Code0 made the checks exact and added a test for "All", but its new test data gave Offer and Rejected the same count (101), so showing Offer's number under Rejected still passed. I fixed the test data by hand with distinct counts (2, 5, 3, 1, 4). | All six deliberate bugs now fail a test, and I ran the full client suite myself: 26/26 pass. Committed in `4bac99a`. |
 | 3 | Security review of dependencies and input handling | Code0 sorted the 18 npm audit warnings and checked four input risks (NoSQL injection, regex injection/ReDoS, mass assignment, body size), citing file and line for each. | Its package list and line numbers were correct, but it called `npm audit fix --force` "safe", although npm itself calls it a breaking change (it swaps the Jest version). I did not run it: `npm audit --omit=dev` shows 0 production vulnerabilities. It also claimed Mongoose prevents NoSQL injection by itself, which is false, and missed the real protections: `readQueryString` (`applicationController.js:22`) and the 413 mapping in `errorHandler.js:43-44`. I confirmed these with small tests (with Claude Code's help). | No changes needed: the code was already protected, and I avoided a risky "fix". |
-| 4 | _e.g. Debugging …_ | | | |
-| 5 | _(optional)_ | | | |
 
-**Reflection:** _(what the AI was good at, where it was wrong or needed correction, what you'd do differently)_
+**Reflection:** Code0 was genuinely useful for getting around the codebase quickly: it traced a request from a React click to the MongoDB query, drafted a test file in seconds, and cited file and line numbers that were mostly correct. But in all three tasks its first answer contained a confident mistake: it pointed to the wrong query, wrote tests that still passed when I broke the code on purpose, and called `npm audit fix --force` "safe" when npm itself warns it is a breaking change. The main thing I learned is that passing tests and confident explanations are not proof. I now check AI output against the code itself and against deliberately broken versions of it. Next time I would give Code0 narrower prompts with the context included (for example, pasting the audit output instead of letting it run commands), which also matters because the free tier ran out of its 50 daily requests in the middle of a task.
 
 ## License
 
