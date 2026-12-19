@@ -256,7 +256,7 @@ replacing the `Object.hasOwn` check). 3 API tests failed as expected, then passe
 ## AI development experience
 
 This project was developed with AI assistance. I used **Code0** (VS Code extension) for the tasks below,
-and I also used Claude Code (Anthropic) during the initial build. For each task, I describe what the
+and I also used Claude Code (Anthropic) to help build the initial version, and reviewed and tested its output myself. For each task, I describe what the
 AI suggested, what I checked myself, and the outcome.
 
 | # | Task | How Code0 helped | What I verified independently | Outcome |
