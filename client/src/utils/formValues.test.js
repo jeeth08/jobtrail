@@ -22,6 +22,7 @@ describe('toFormValues', () => {
       location: '',
       jobUrl: '',
       appliedDate: '2026-12-10',
+      followUpDate: '',
       notes: '',
     });
   });

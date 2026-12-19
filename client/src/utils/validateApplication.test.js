@@ -31,4 +31,25 @@ describe('validateApplication', () => {
   it('rejects an unknown status', () => {
     expect(validateApplication({ ...valid, status: 'Ghosted' }).status).toBe('Choose a valid status');
   });
+
+  it('accepts followUpDate when both dates are set and followUpDate >= appliedDate', () => {
+    const result = validateApplication({ ...valid, appliedDate: '2026-12-10', followUpDate: '2026-12-11' });
+    expect(result).toEqual({});
+  });
+
+  it('returns "Enter a valid date" for invalid followUpDate', () => {
+    const result = validateApplication({ ...valid, appliedDate: '2026-12-10', followUpDate: 'not-a-date' });
+    expect(result.followUpDate).toBe('Enter a valid date');
+  });
+
+  it('rejects followUpDate before appliedDate with message', () => {
+    const result = validateApplication({ ...valid, appliedDate: '2026-12-10', followUpDate: '2026-12-09' });
+    expect(result.followUpDate).toBe('Follow-up date can\'t be before the applied date');
+  });
+
+  it('does NOT check followUpDate validity when only one of the two is set', () => {
+    // Only appliedDate present -> no error about followUpDate
+    const result = validateApplication({ ...valid, appliedDate: '2026-12-10' });
+    expect(result).toEqual({});
+  });
 });

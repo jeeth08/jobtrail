@@ -31,6 +31,20 @@ export function validateApplication(values) {
     errors.appliedDate = 'Enter a valid date';
   }
 
+  if (values.followUpDate) {
+    if (Number.isNaN(Date.parse(values.followUpDate))) {
+      errors.followUpDate = 'Enter a valid date';
+    } else if (values.appliedDate && Number.isNaN(Date.parse(values.appliedDate))) {
+      // appliedDate is invalid but followUpDate is valid - just report appliedDate error
+    } else if (values.appliedDate) {
+      const applied = new Date(values.appliedDate);
+      const followUp = new Date(values.followUpDate);
+      if (followUp < applied) {
+        errors.followUpDate = 'Follow-up date can\'t be before the applied date';
+      }
+    }
+  }
+
   if (values.notes.trim().length > 1000) errors.notes = 'Notes must be at most 1000 characters';
 
   return errors;

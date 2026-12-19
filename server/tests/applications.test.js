@@ -129,6 +129,26 @@ describe('POST /api/applications', () => {
     expect(res.body.errors.appliedDate).toBe('Invalid value for appliedDate');
   });
 
+  it('stores a follow-up date', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send({ ...validApplication, followUpDate: '2026-12-15' });
+
+    expect(res.status).toBe(201);
+    const stored = await Application.findById(res.body._id);
+    expect(stored.followUpDate.toISOString()).toBe('2026-12-15T00:00:00.000Z');
+  });
+
+  it('rejects a follow-up date before the applied date', async () => {
+    const res = await request(app)
+      .post('/api/applications')
+      .send({ ...validApplication, followUpDate: '2026-12-09' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors.followUpDate).toBe("Follow-up date can't be before the applied date");
+    expect(await Application.countDocuments()).toBe(0);
+  });
+
   it('rejects text that is too long', async () => {
     const res = await request(app)
       .post('/api/applications')
@@ -296,6 +316,17 @@ describe('PATCH /api/applications/:id', () => {
 
     const stored = await Application.findById(doc._id);
     expect(stored.company).toBe('Acme Corp'); // unchanged
+  });
+
+  it('rejects an edit that moves the applied date after the follow-up date', async () => {
+    const doc = await insert({ followUpDate: '2026-12-15' });
+    const res = await request(app).patch(`/api/applications/${doc._id}`).send({ appliedDate: '2026-12-20' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.errors.followUpDate).toBe("Follow-up date can't be before the applied date");
+
+    const stored = await Application.findById(doc._id);
+    expect(stored.appliedDate.toISOString()).toBe('2026-12-10T00:00:00.000Z'); // unchanged
   });
 
   it('rejects an update with no editable fields', async () => {

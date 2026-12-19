@@ -110,6 +110,10 @@ export default function ApplicationForm({ application = null, onSubmit, onCancel
         <Field id="appliedDate" label="Applied on" error={errors.appliedDate}>
           <input type="date" {...inputProps('appliedDate')} />
         </Field>
+
+        <Field id="followUpDate" label="Follow up on" error={errors.followUpDate}>
+          <input type="date" {...inputProps('followUpDate')} />
+        </Field>
       </div>
 
       <Field id="location" label="Location" error={errors.location}>

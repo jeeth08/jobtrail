@@ -5,7 +5,7 @@ const STATUSES = ['Wishlist', 'Applied', 'Interview', 'Offer', 'Rejected'];
 
 // Fields a client is allowed to set. Anything else in a request body
 // (_id, createdAt, random keys) is ignored by the controller.
-const EDITABLE_FIELDS = ['company', 'role', 'status', 'location', 'jobUrl', 'appliedDate', 'notes'];
+const EDITABLE_FIELDS = ['company', 'role', 'status', 'location', 'jobUrl', 'appliedDate', 'followUpDate', 'notes'];
 
 const URL_PATTERN = /^https?:\/\/\S+$/i;
 
@@ -51,6 +51,18 @@ const applicationSchema = new mongoose.Schema(
     appliedDate: {
       type: Date,
       default: null,
+    },
+    followUpDate: {
+      type: Date,
+      default: null,
+      validate: {
+        // Only check when both dates are set: followUpDate must not be before
+        // appliedDate. A regular function (not an arrow) so `this` is the document.
+        validator: function (value) {
+          return !(this.appliedDate && value && value < this.appliedDate);
+        },
+        message: 'Follow-up date can\'t be before the applied date',
+      },
     },
     notes: {
       type: String,

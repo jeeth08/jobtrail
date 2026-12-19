@@ -12,8 +12,8 @@ yourself. Read it alongside the code.
 > through a single fetch wrapper. The API is split into routes, middleware and controllers, and stores data in
 > **MongoDB** through a **Mongoose** schema, which is the single source of truth for validation. Every error
 > goes through one error-handling middleware, so the client always gets `{ message, errors }` with the right
-> status code. I tested it with 28 API integration tests against a real MongoDB, which check the database as
-> well as the response, plus 26 frontend tests for validation, the API client, the form and the status counters.
+> status code. I tested it with 31 API integration tests against a real MongoDB, which check the database as
+> well as the response, plus 30 frontend tests for validation, the API client, the form and the status counters.
 
 ---
 
@@ -38,6 +38,7 @@ yourself. Read it alongside the code.
 - `timestamps: true` adds `createdAt`/`updatedAt` automatically.
 - `EDITABLE_FIELDS` lists what a client may set. It's used by the controller as a whitelist.
 - An index on `{ status: 1, createdAt: -1 }` supports the common query "filter by status, newest first".
+- `followUpDate` has a custom validator that rejects a date before `appliedDate`. It's a regular `function`, not an arrow function, so `this` is the document and it can read `this.appliedDate`. On PATCH, Mongoose re-checks it even when only `appliedDate` changes, so an edit can't make the dates inconsistent (covered by a test).
 - The URL rule only allows `http(s)://`. This also prevents a stored `javascript:` link from running when rendered as `<a href>`.
 
 ### `routes/applicationRoutes.js`
@@ -137,6 +138,7 @@ npm test --prefix client
 To prove a test really checks something, break the code on purpose and run the tests again. For example:
 - remove `trim: true` from `company` in the model → the "trims whitespace" test fails
 - change `Object.hasOwn(SORT_OPTIONS, sort)` to `SORT_OPTIONS[sort]` → the invalid-sort test fails
+- change `value < this.appliedDate` to `value > this.appliedDate` in the `followUpDate` validator → the 3 follow-up date API tests fail
 - delete `if (!isEditing) setValues(EMPTY_FORM)` in the form → the "clears the form" test fails
 
 Undo each change afterwards.
@@ -203,16 +205,11 @@ filtered by `owner: req.user.id`.
 
 ---
 
-## 6. Ideas for genuine Code0 tasks
+## 6. Code0 tasks
 
-The assignment asks for 3–5 real development activities with Code0. These are useful changes that haven't been made yet,
-so using Code0 on them is genuine work:
+The four development tasks done with Code0 (tracing a request, StatsBar tests, a security review and the follow-up date
+feature) are described in the README under **AI development experience**, including what Code0 got wrong and how each
+result was checked.
 
-1. **Understand the code:** ask Code0 to explain `errorHandler.js` or the `ignore` flag in `useApplications.js`, then compare with this document.
-2. **New feature end to end:** add a `followUpDate` field (schema → validation → form input → shown on the card, highlighted when overdue), with tests.
-3. **More tests:** ask Code0 to write tests for `StatsBar` (clicking a counter calls `onSelectStatus`) or `useDebouncedValue` (using fake timers).
-4. **API improvement:** add pagination (`?page=&limit=`) to `GET /api/applications`, with tests for the boundaries.
-5. **Refactor or review:** ask Code0 to review `App.jsx` for improvements, and decide which suggestions to accept and why.
-
-For each one, record what you asked, what Code0 produced, what you **checked or changed yourself** (ran the tests, read the
-diff, fixed a mistake), and the result. Then fill in the table in the README.
+Possible next tasks: highlight overdue follow-ups on the card, add pagination (`?page=&limit=`) to `GET /api/applications`,
+or write tests for `useDebouncedValue` with fake timers.

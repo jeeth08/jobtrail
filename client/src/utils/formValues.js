@@ -10,6 +10,7 @@ export const EMPTY_FORM = {
   location: '',
   jobUrl: '',
   appliedDate: '',
+  followUpDate: '',
   notes: '',
 };
 
@@ -24,6 +25,7 @@ export function toFormValues(application) {
     jobUrl: application.jobUrl ?? '',
     // The API sends "2026-12-10T00:00:00.000Z"; <input type="date"> needs "2026-12-10".
     appliedDate: application.appliedDate ? application.appliedDate.slice(0, 10) : '',
+    followUpDate: application.followUpDate ? application.followUpDate.slice(0, 10) : '',
     notes: application.notes ?? '',
   };
 }
@@ -37,6 +39,7 @@ export function toPayload(values) {
     location: values.location.trim(),
     jobUrl: values.jobUrl.trim(),
     appliedDate: values.appliedDate || null,
+    followUpDate: values.followUpDate || null,
     notes: values.notes.trim(),
   };
 }

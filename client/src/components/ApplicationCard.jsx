@@ -3,7 +3,7 @@ import { formatDate } from '../utils/formValues';
 
 /** One application in the list, with quick status change, edit and delete. */
 export default function ApplicationCard({ application, isBeingEdited, onStatusChange, onEdit, onDelete }) {
-  const { company, role, status, location, jobUrl, appliedDate, notes } = application;
+  const { company, role, status, location, jobUrl, appliedDate, followUpDate, notes } = application;
 
   return (
     <article className={`card${isBeingEdited ? ' card-editing' : ''}`}>
@@ -19,6 +19,7 @@ export default function ApplicationCard({ application, isBeingEdited, onStatusCh
       </header>
 
       <p className="card-meta">{appliedDate ? `Applied ${formatDate(appliedDate)}` : 'Not applied yet'}</p>
+      {followUpDate && <p className="card-meta">Follow up {formatDate(followUpDate)}</p>}
 
       {/* React escapes text content, so notes can't inject HTML. */}
       {notes && <p className="card-notes">{notes}</p>}

@@ -35,6 +35,7 @@ describe('ApplicationForm', () => {
       location: '',
       jobUrl: '',
       appliedDate: null,
+      followUpDate: null,
       notes: '',
     });
     expect(screen.getByLabelText(/Company/)).toHaveValue('');
